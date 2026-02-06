@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Xando Network</title>
+<style>
+body { font-family: Arial; background:#0f172a; color:#fff; text-align:center; }
+.container { max-width:400px; margin:auto; padding:20px; }
+input, button { width:100%; padding:10px; margin:5px 0; }
+button { background:#22c55e; border:none; color:#000; font-weight:bold; cursor:pointer; }
+.card { background:#1e293b; padding:15px; border-radius:10px; margin-top:15px; }
+small { color:#94a3b8; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>⛏️ Xando Network</h2>
+
+<div id="register" class="card">
+<h3>تسجيل</h3>
+<input id="username" placeholder="اسم المستخدم">
+<input id="ref" placeholder="كود الإحالة (اختياري)">
+<button onclick="register()">تسجيل</button>
+</div>
+
+<div id="app" class="card" style="display:none;">
+<p>👤 المستخدم: <span id="user"></span></p>
+<p>💰 الرصيد: <span id="balance">0</span> XANDO</p>
+<button onclick="mine()">ابدأ التعدين</button>
+<p id="timer"></p>
+<p>🔗 كود الإحالة الخاص بك:</p>
+<b id="myref"></b>
+</div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("xando")) || null;
+
+function register(){
+  let u = username.value;
+  if(!u) return alert("ادخل اسم المستخدم");
+  data = {user:u, balance:0, last:0, ref:u};
+  localStorage.setItem("xando", JSON.stringify(data));
+  load();
+}
+
+function load(){
+  if(!data) return;
+  register.style.display="none";
+  app.style.display="block";
+  user.innerText=data.user;
+  balance.innerText=data.balance.toFixed(2);
+  myref.innerText=data.ref;
+  checkTimer();
+}
+
+function mine(){
+  let now = Date.now();
+  if(now - data.last < 86400000){
+    return alert("التعدين متاح كل 24 ساعة");
+  }
+  data.balance += 1;
+  data.last = now;
+  localStorage.setItem("xando", JSON.stringify(data));
+  balance.innerText=data.balance.toFixed(2);
+  checkTimer();
+}
+
+function checkTimer(){
+  if(!data.last) return;
+  let diff = 86400000 - (Date.now()-data.last);
+  if(diff>0){
+    let h = Math.floor(diff/3600000);
+    let m = Math.floor((diff%3600000)/60000);
+    timer.innerText = "⏳ المتبقي: "+h+"س "+m+"د";
+  } else {
+    timer.innerText = "✅ يمكنك التعدين الآن";
+  }
+}
+
+setInterval(checkTimer,60000);
+load();
+</script>
+</body>
+</html>
